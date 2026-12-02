@@ -4,6 +4,7 @@ const texto = (max) => z.string().trim().max(max);
 const numero = z.number().finite();
 const json = z.unknown();
 const atributo = numero.int().min(1).max(30);
+const id = z.union([numero.int().positive(), z.string().regex(/^\d+$/)]);
 
 export const registroSchema = z.object({
   username: texto(120).min(1),
@@ -14,10 +15,10 @@ export const registroSchema = z.object({
   characterJob: texto(100).max(100).optional(),
   customClass: texto(100).max(100).optional(),
   race: texto(40).min(1).nullable().optional(),
-  raceId: z.string().uuid().nullable().optional(),
+  raceId: id.nullable().optional(),
   classe: texto(80).nullable().optional(),
-  classeId: z.string().uuid().nullable().optional(),
-  classId: z.string().uuid().nullable().optional(),
+  classeId: id.nullable().optional(),
+  classId: id.nullable().optional(),
   hitDie: texto(20).optional(),
   FOR: atributo.optional(),
   DES: atributo.optional(),
@@ -46,7 +47,7 @@ export const ICONES_MINIATURA = [
 export const tokenMapaSchema = z.object({
   id: z.string().min(1).max(64),
   tipo: z.enum(["personagem", "npc", "monstro", "efeito"]),
-  refId: z.string().uuid().nullable().optional(),
+  refId: id.nullable().optional(),
   name: texto(120).min(1),
   x: numero.min(0).max(1),
   y: numero.min(0).max(1),
@@ -55,11 +56,12 @@ export const tokenMapaSchema = z.object({
   hpMax: numero.int().min(0).nullable().optional(),
   oculto: z.boolean().optional(),
   icone: z.enum(ICONES_MINIATURA).optional(),
+  imagem: z.string().max(2048).nullable().optional(),
 });
 
 export const mapaTaticoPatchSchema = z.object({
   titulo: texto(120).min(1).optional(),
-  arquivoFundoId: z.string().uuid().nullable().optional(),
+  arquivoFundoId: id.nullable().optional(),
   urlFundo: z.string().max(2048).nullable().optional(),
   gradePx: numero.int().min(10).max(200).optional(),
   gradeVisivel: z.boolean().optional(),
@@ -77,14 +79,14 @@ export const rolagemSchema = z.object({
   critico: z.boolean().optional(),
   falhaCritica: z.boolean().optional(),
   contexto: texto(80).optional(),
-  personagemId: z.string().uuid().nullable().optional(),
-  campanhaId: z.string().uuid().nullable().optional(),
-  encontroId: z.string().uuid().nullable().optional(),
+  personagemId: id.nullable().optional(),
+  campanhaId: id.nullable().optional(),
+  encontroId: id.nullable().optional(),
 }).refine((value) => value.total !== undefined, { message: "Total da rolagem é obrigatório." });
 
 const camposFicha = {
-  id: z.string().uuid().optional(),
-  campanhaId: z.string().uuid().nullable().optional(),
+  id: id.optional(),
+  campanhaId: id.nullable().optional(),
   name: texto(160).optional(),
   descricao: z.string().max(10000).nullable().optional(),
   hp: numero.int().min(0).max(9999).optional(),
@@ -125,9 +127,9 @@ const camposFicha = {
   CON: atributo.optional(), SAB: atributo.optional(),
   ESP: atributo.optional(), CAR: atributo.optional(),
   INT: atributo.optional(),
-  raceId: z.string().uuid().nullable().optional(), race: texto(40).nullable().optional(),
-  classeId: z.string().uuid().nullable().optional(), classe: texto(80).nullable().optional(),
-  classId: z.string().uuid().nullable().optional(),
+  raceId: id.nullable().optional(), race: texto(40).nullable().optional(),
+  classeId: id.nullable().optional(), classe: texto(80).nullable().optional(),
+  classId: id.nullable().optional(),
   inventory: z.array(json).max(1000).optional(), contracts: z.array(json).max(500).optional(),
   players: z.array(json).max(500).optional(), notesImages: z.array(json).max(500).optional(),
   customClass: texto(100).optional(),
@@ -236,7 +238,7 @@ export const batalhaLogSchema = z.object({
   tipo: z.enum(TIPOS_LOG_BATALHA),
   mensagem: texto(500).min(1),
   dados: z.record(z.string(), json).optional(),
-  encontroId: z.string().uuid().optional(),
+  encontroId: id.optional(),
 }).strict();
 
 export const sessaoSchema = z.object({
@@ -281,7 +283,7 @@ export const mercadoItemSchema = z.object({
 const ATTR_ENUM = ["FOR", "DES", "CON", "SAB", "ESP", "CAR", "INT"];
 
 export const classeAbilitySchema = z.object({
-  id: z.string().uuid().optional(),
+  id: id.optional(),
   nivel: z.number().int().min(1).max(20),
   nome: texto(120).min(1),
   tipo: z.enum(["magia", "ativa", "passiva", "reacao"]).default("ativa"),

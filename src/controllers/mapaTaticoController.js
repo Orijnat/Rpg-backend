@@ -100,6 +100,7 @@ export const mapaTaticoController = {
                 tamanho: t.tamanho ?? existente.tamanho,
                 hp: t.hp !== undefined ? t.hp : existente.hp,
                 icone: t.icone ?? existente.icone,
+                imagem: t.imagem !== undefined ? t.imagem : existente.imagem,
               };
             } else {
               const novo = { ...t, oculto: false };

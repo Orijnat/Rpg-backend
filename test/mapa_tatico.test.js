@@ -122,7 +122,7 @@ test("Mapa tático — ACL do controller (mocks de models, sem banco)", async (t
     }
   });
 
-  await t.test("membro move miniatura existente; hpMax/name não mudam; hp e icone mudam", async () => {
+  await t.test("membro move miniatura existente; hpMax/name não mudam; hp, icone e imagem mudam", async () => {
     const ctx = mockContext({ isOwner: false, initialTokens: [tokenExistente] });
     try {
       const { res, state } = makeFakeRes();
@@ -131,7 +131,7 @@ test("Mapa tático — ACL do controller (mocks de models, sem banco)", async (t
         user: asMembro(),
         body: {
           tokens: [
-            { ...tokenExistente, x: 0.7, y: 0.8, hp: 3, hpMax: 99, name: "Renomeado", icone: "skull" },
+            { ...tokenExistente, x: 0.7, y: 0.8, hp: 3, hpMax: 99, name: "Renomeado", icone: "skull", imagem: "https://example.com/token.png" },
           ],
         },
       };
@@ -142,6 +142,7 @@ test("Mapa tático — ACL do controller (mocks de models, sem banco)", async (t
       assert.equal(movido.y, 0.8);
       assert.equal(movido.hp, 3);
       assert.equal(movido.icone, "skull");
+      assert.equal(movido.imagem, "https://example.com/token.png");
       assert.equal(movido.hpMax, 7);
       assert.equal(movido.name, "Goblin");
     } finally {
@@ -273,6 +274,20 @@ test("Mapa tático — schema zod", async (t) => {
     assert.equal(r.success, true);
   });
 
+  await t.test("aceita imagem de URL no token", () => {
+    const r = mapaTaticoPatchSchema.safeParse({
+      tokens: [{ ...base.tokens[0], imagem: "https://example.com/token.png" }],
+    });
+    assert.equal(r.success, true);
+  });
+
+  await t.test("aceita imagem nula no token", () => {
+    const r = mapaTaticoPatchSchema.safeParse({
+      tokens: [{ ...base.tokens[0], imagem: null }],
+    });
+    assert.equal(r.success, true);
+  });
+
   await t.test("rejeita ícone fora do enum", () => {
     const r = mapaTaticoPatchSchema.safeParse({
       tokens: [{ ...base.tokens[0], icone: "nao-existe" }],
@@ -280,9 +295,16 @@ test("Mapa tático — schema zod", async (t) => {
     assert.equal(r.success, false);
   });
 
-  await t.test("rejeita refId que não é uuid", () => {
+  await t.test("aceita refId numérico", () => {
     const r = mapaTaticoPatchSchema.safeParse({
-      tokens: [{ ...base.tokens[0], refId: "nao-uuid" }],
+      tokens: [{ ...base.tokens[0], refId: "12" }],
+    });
+    assert.equal(r.success, true);
+  });
+
+  await t.test("rejeita refId que não é numérico", () => {
+    const r = mapaTaticoPatchSchema.safeParse({
+      tokens: [{ ...base.tokens[0], refId: "nao-numerico" }],
     });
     assert.equal(r.success, false);
   });
