@@ -13,6 +13,7 @@ export function getAllowedOrigins(env = process.env) {
   if (origins.includes("*")) {
     throw new Error("CORS_ORIGIN/FRONTEND_URL não pode usar wildcard.");
   }
+  const validatedOrigins = [];
   for (const origin of origins) {
     let parsed;
     try {
@@ -26,8 +27,9 @@ export function getAllowedOrigins(env = process.env) {
     ) {
       throw new Error("CORS_ORIGIN/FRONTEND_URL contém uma origem inválida.");
     }
+    validatedOrigins.push(parsed.origin);
   }
-  return [...new Set(origins)];
+  return [...new Set(validatedOrigins)];
 }
 
 export const generalRateLimiter = rateLimit({

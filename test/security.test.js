@@ -8,6 +8,10 @@ test("CORS aceita somente a allowlist e rejeita wildcard", () => {
     getAllowedOrigins({ FRONTEND_URL: "https://app.example, https://admin.example" }),
     ["https://app.example", "https://admin.example"],
   );
+  assert.deepEqual(
+    getAllowedOrigins({ FRONTEND_URL: "https://app.example/" }),
+    ["https://app.example"],
+  );
   assert.throws(() => getAllowedOrigins({ CORS_ORIGIN: "*" }), /wildcard/);
 });
 
