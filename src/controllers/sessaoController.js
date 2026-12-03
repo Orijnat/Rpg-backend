@@ -8,7 +8,7 @@ export const sessaoController = {
     try {
       const { campanhaId } = req.params;
       const { estado } = req.query;
-      if (!(await requireCampaignAccess(req, res, campanhaId))) return;
+      if (!(await requireCampaignAccess(req, res, campanhaId, { ownerOnly: true }))) return;
 
       const where = { campanhaId };
       if (estado) where.estado = estado;
@@ -123,7 +123,7 @@ export const sessaoController = {
       const { id } = req.params;
       const sessao = await Session.findByPk(id);
       if (!sessao) return res.status(404).json({ error: "Sessão não encontrada." });
-      if (!(await requireCampaignAccess(req, res, sessao.campanhaId))) return;
+      if (!(await requireCampaignAccess(req, res, sessao.campanhaId, { ownerOnly: true }))) return;
       return res.json(sessao);
     } catch (error) {
       console.error("Erro ao obter sessão:", error);
